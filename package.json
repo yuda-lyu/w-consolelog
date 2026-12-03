@@ -1,13 +1,13 @@
 {
   "name": "w-consolelog",
-  "version": "1.0.32",
+  "version": "1.0.33",
   "main": "dist/w-consolelog.umd.js",
   "dependencies": {
     "lodash-es": "^4.18.1",
-    "w-jsonview-tree": "^1.0.49"
+    "w-jsonview-tree": "^1.0.50"
   },
   "devDependencies": {
-    "w-package-tools": "^1.1.33"
+    "w-package-tools": "^1.1.34"
   },
   "scripts": {
     "test": "mocha --parallel \"test/*.test.mjs\" --timeout 180000",
