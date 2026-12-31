@@ -37,6 +37,17 @@ let useDocument = (opt) => {
 let settle = () => new Promise((resolve) => setTimeout(resolve, 5))
 
 
+//drain, 使等待body者全部輸出並結束等待: 等待與佇列為模組層狀態, 供各案收尾
+let drain = async () => {
+    if (!document.body) {
+        document.addBody()
+    }
+    document.parsed()
+    document.body.appendChild(document.createElement('p'))
+    await settle()
+}
+
+
 //lines, body內由本套件新增之各行
 let lines = () => document.body.children.filter((v) => v.className === 'CompCssDJsonViewTree' && (v.getAttribute('style') || '').includes('border-bottom'))
 
@@ -59,6 +70,12 @@ let rows = (cell, hide = false) => {
 }
 
 
+//toggle, 點選樹狀顯示之第i列之圖示, 展開或收合該列
+let toggle = (cell, i) => {
+    cell.children[i].querySelector('.wjv-caret-icon').click()
+}
+
+
 //read, 一格之內容: 單一值為其文字, 樹狀顯示為各列之陣列
 let read = (cell) => cell.className === 'CompCssDJsonViewTree' ? rows(cell) : cell.textContent
 
@@ -72,9 +89,11 @@ export {
     loadAgain,
     useDocument,
     settle,
+    drain,
     lines,
     cells,
     rows,
+    toggle,
     screen,
     toHtml
 }

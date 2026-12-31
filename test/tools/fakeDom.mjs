@@ -1,6 +1,6 @@
 //fakeDom, 供單元測試使用之最小假DOM, 只提供本套件與w-jsonview-tree用到之介面
 //  HTML字串以parse5解析(由w-package-tools帶入), 使以字串寫入HTML之寫法有與瀏覽器相同之結果
-//比真實瀏覽器少者: 樣式之計算與排版、行內樣式之正規化(只重排為'鍵: 值;')、事件之擷取階段、選擇器(只支援body、#id與.類別)
+//比真實瀏覽器少者: 樣式之計算與排版、行內樣式之正規化(只重排為'鍵: 值;')、事件之擷取階段、選擇器(只支援body、#id與.類別)、after只收DocumentFragment、移除節點時不通知觀察者
 import { parseFragment } from 'parse5'
 
 
@@ -141,6 +141,22 @@ class El {
         return el
     }
 
+    after(box) {
+        if (box.nodeType !== 11) {
+            throw new Error('fakeDom: after supports a document fragment only')
+        }
+        let parent = this.parentNode
+        if (parent === null) {
+            return
+        }
+        box.nodes.forEach((el) => {
+            el.parentNode = parent
+        })
+        parent.nodes = parent.nodes.toSpliced(parent.nodes.indexOf(this) + 1, 0, ...box.nodes)
+        box.nodes = []
+        this.ownerDocument.notify(parent)
+    }
+
     remove() {
         if (this.parentNode) {
             this.parentNode.nodes = this.parentNode.nodes.filter((v) => v !== this)
@@ -242,6 +258,12 @@ function createDocument({ readyState = 'complete', body = true } = {}) {
 
         createElementNS(ns, tag) {
             return create(tag)
+        },
+
+        createDocumentFragment() {
+            let box = create('#document-fragment')
+            box.nodeType = 11
+            return box
         },
 
         querySelector(sel) {
